@@ -276,4 +276,46 @@ describe('SettingsPage', () => {
 
     expect(authenticationServiceSpy.refreshTokens).not.toHaveBeenCalled();
   });
+
+  describe('layout', () => {
+    const sectionOrder = (): string[] => {
+      const host: HTMLElement = fixture.nativeElement;
+      const stack = host.querySelector('cxs-card')?.parentElement;
+      return Array.from(stack?.children ?? []).map((element) =>
+        element.tagName.toLowerCase() === 'cxs-card'
+          ? (element.getAttribute('ariaLabel') ?? '')
+          : element.tagName.toLowerCase(),
+      );
+    };
+
+    it('should stack every section in a single column in the expected order', () => {
+      expect(sectionOrder()).toEqual([
+        'Account settings',
+        'Preferences',
+        'Notifications',
+        'Security',
+        'app-personal-access-tokens',
+        'Danger zone',
+      ]);
+    });
+
+    it('should not render a Workspace section', () => {
+      const host: HTMLElement = fixture.nativeElement;
+      const labels = Array.from(host.querySelectorAll('cxs-card')).map((card) =>
+        card.getAttribute('ariaLabel'),
+      );
+
+      expect(labels).not.toContain('Workspace');
+      expect(host.textContent).not.toContain('Workspace name');
+    });
+
+    it('should describe the page as managing profile details, preferences, and security', () => {
+      const host: HTMLElement = fixture.nativeElement;
+      const subtitle = host.querySelector('h1')?.nextElementSibling;
+
+      expect(subtitle?.textContent?.trim()).toBe(
+        'Manage profile details, preferences, and security.',
+      );
+    });
+  });
 });
