@@ -5,7 +5,7 @@
   <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
     @for (widget of widgets; track widget.key) {
       @let slot = slots()[widget.key];
-      <div [attr.data-widget]="widget.key" class="min-w-0">
+      <div class="min-w-0" [attr.data-widget]="widget.key">
         @switch (slot.status) {
           @case ('ready') {
             @if (slot.status === 'ready') {
@@ -19,8 +19,8 @@
           }
           @default {
             <div
-              class="animate-pulse h-48 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"
               aria-busy="true"
+              class="animate-pulse h-48 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"
               [attr.aria-label]="'Loading ' + widget.label"
             ></div>
           }

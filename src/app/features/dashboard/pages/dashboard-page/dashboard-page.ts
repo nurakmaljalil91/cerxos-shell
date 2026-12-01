@@ -16,7 +16,7 @@ export type RemoteModuleLoader = (remoteName: string, exposedModule: string) => 
 
 export const REMOTE_MODULE_LOADER = new InjectionToken<RemoteModuleLoader>('REMOTE_MODULE_LOADER', {
   providedIn: 'root',
-  factory: () => (remoteName, exposedModule) => loadRemoteModule(remoteName, exposedModule),
+  factory: (): RemoteModuleLoader => (remoteName, exposedModule) => loadRemoteModule(remoteName, exposedModule),
 });
 
 /** State of one remote widget slot: loading, loaded component, or failed. */

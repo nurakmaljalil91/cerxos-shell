@@ -1,13 +1,9 @@
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DashboardPage, REMOTE_MODULE_LOADER, RemoteModuleLoader } from './dashboard-page';
-
-@Component({ selector: 'app-fake-tasks', template: '<p>Fake tasks widget</p>' })
-class FakeTasksWidget {}
-
-@Component({ selector: 'app-fake-upcoming', template: '<p>Fake upcoming widget</p>' })
-class FakeUpcomingWidget {}
+import { FakeTasksWidget } from './testing/fake-tasks-widget';
+import { FakeUpcomingWidget } from './testing/fake-upcoming-widget';
 
 const MODULES: Record<string, Record<string, unknown>> = {
   './TasksWidget': { TasksWidgetComponent: FakeTasksWidget },
