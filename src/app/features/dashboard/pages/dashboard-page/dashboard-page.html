@@ -2,11 +2,30 @@
   <h1 class="text-2xl font-semibold mb-3">Dashboard</h1>
   <p class="text-gray-600 dark:text-gray-300">Welcome back 👋</p>
 
-  <div class="mt-6 grid grid-cols-1 gap-4">
-    @if (upcomingWidget()) {
-      <ng-container *ngComponentOutlet="upcomingWidget()!" />
-    } @else {
-      <div class="animate-pulse h-48 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"></div>
+  <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+    @for (widget of widgets; track widget.key) {
+      @let slot = slots()[widget.key];
+      <div [attr.data-widget]="widget.key" class="min-w-0">
+        @switch (slot.status) {
+          @case ('ready') {
+            @if (slot.status === 'ready') {
+              <ng-container *ngComponentOutlet="slot.component" />
+            }
+          }
+          @case ('error') {
+            <cxs-alert variant="danger" [title]="widget.label + ' unavailable'">
+              This widget couldn't be loaded. Try refreshing the page.
+            </cxs-alert>
+          }
+          @default {
+            <div
+              class="animate-pulse h-48 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"
+              aria-busy="true"
+              [attr.aria-label]="'Loading ' + widget.label"
+            ></div>
+          }
+        }
+      </div>
     }
   </div>
 </div>
