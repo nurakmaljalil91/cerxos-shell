@@ -29,12 +29,11 @@ export class LanguagesMock {
     },
   ];
 
+  private readonly currentUserId = 'user-1';
   private nextId = 3;
 
-  getLanguagesByUserId(
-    userId: string,
-  ): Observable<BaseResponseOfPaginatedEnumerableOfLanguageDto> {
-    const items = this.languages.filter((l) => l.userId === userId);
+  getMyLanguages(): Observable<BaseResponseOfPaginatedEnumerableOfLanguageDto> {
+    const items = this.languages.filter((l) => l.userId === this.currentUserId);
 
     const data: PaginatedEnumerableOfLanguageDto = {
       items,
@@ -62,7 +61,7 @@ export class LanguagesMock {
   createLanguage(command: CreateLanguageCommand): Observable<BaseResponseOfLanguageDto> {
     const newLanguage: LanguageDto = {
       id: `lang-${this.nextId++}`,
-      userId: command.userId,
+      userId: this.currentUserId,
       name: command.name,
       level: command.level,
     };

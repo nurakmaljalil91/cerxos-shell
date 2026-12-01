@@ -19,16 +19,12 @@ export class AddressesService {
   private readonly mock = inject(AddressesMock);
   private readonly endpoint = `${environment.apiBaseUrl}/api/addresses`;
 
-  getAddressesByUserId(
-    userId: string,
-  ): Observable<BaseResponseOfPaginatedEnumerableOfAddressDto> {
+  getMyAddresses(): Observable<BaseResponseOfPaginatedEnumerableOfAddressDto> {
     if (environment.testMode) {
-      return this.mock.getAddressesByUserId(userId);
+      return this.mock.getMyAddresses();
     }
 
-    return this.http.get<BaseResponseOfPaginatedEnumerableOfAddressDto>(
-      `${this.endpoint}?userId=${encodeURIComponent(userId)}`,
-    );
+    return this.http.get<BaseResponseOfPaginatedEnumerableOfAddressDto>(`${this.endpoint}/me`);
   }
 
   createAddress(command: CreateAddressCommand): Observable<BaseResponseOfAddressDto> {

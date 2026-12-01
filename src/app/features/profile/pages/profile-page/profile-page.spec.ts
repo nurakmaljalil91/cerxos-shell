@@ -57,12 +57,12 @@ describe('ProfilePage', () => {
         },
         {
           provide: AddressesService,
-          useValue: { getAddressesByUserId: (): ReturnType<AddressesService['getAddressesByUserId']> =>
+          useValue: { getMyAddresses: (): ReturnType<AddressesService['getMyAddresses']> =>
             of({ success: true, data: { items: [] } }) },
         },
         {
           provide: LanguagesService,
-          useValue: { getLanguagesByUserId: (): ReturnType<LanguagesService['getLanguagesByUserId']> =>
+          useValue: { getMyLanguages: (): ReturnType<LanguagesService['getMyLanguages']> =>
             of({ success: true, data: { items: [] } }) },
         },
         { provide: FileService, useValue: {} },

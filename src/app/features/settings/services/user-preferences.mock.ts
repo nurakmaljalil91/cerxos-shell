@@ -56,7 +56,7 @@ export class UserPreferencesMock {
   ): Observable<BaseResponseOfUserPreferenceDto> {
     const preference: UserPreferenceDto = {
       id: crypto.randomUUID(),
-      userId: command.userId,
+      userId: 'user-1',
       key: command.key ?? '',
       value: command.value ?? '',
     };

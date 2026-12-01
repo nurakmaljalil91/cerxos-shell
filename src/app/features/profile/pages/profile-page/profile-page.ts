@@ -527,7 +527,6 @@ export class ProfilePage implements OnInit {
   }
 
   onSubmitAddress(): void {
-    const profile = this.profile();
     const raw = this.addressForm.getRawValue();
     const existing = this.addressModalItem();
 
@@ -573,7 +572,6 @@ export class ProfilePage implements OnInit {
         });
     } else {
       const command = {
-        userId: profile?.userId ?? undefined,
         label: raw.label || undefined,
         type: raw.type || undefined,
         line1: raw.line1 || undefined,
@@ -637,7 +635,6 @@ export class ProfilePage implements OnInit {
   }
 
   onSubmitLanguage(): void {
-    const profile = this.profile();
     const raw = this.languageForm.getRawValue();
     const existing = this.languageModalItem();
 
@@ -676,7 +673,6 @@ export class ProfilePage implements OnInit {
         });
     } else {
       const command: CreateLanguageCommand = {
-        userId: profile?.userId ?? undefined,
         name: raw.name || undefined,
         level: raw.level || undefined,
       };
@@ -729,9 +725,9 @@ export class ProfilePage implements OnInit {
           if (this.setupMode()) {
             this.onOpenEdit();
           }
-          if (response.data?.userId) {
-            this.loadAddresses(response.data.userId);
-            this.loadLanguages(response.data.userId);
+          if (response.data) {
+            this.loadAddresses();
+            this.loadLanguages();
           }
         },
         error: (err: { error?: { message?: string } }) => {
@@ -741,11 +737,11 @@ export class ProfilePage implements OnInit {
       });
   }
 
-  private loadAddresses(userId: string): void {
+  private loadAddresses(): void {
     this.addressesLoading.set(true);
 
     this.addressesService
-      .getAddressesByUserId(userId)
+      .getMyAddresses()
       .pipe(
         finalize(() => this.addressesLoading.set(false)),
         takeUntilDestroyed(this.destroyRef),
@@ -762,11 +758,11 @@ export class ProfilePage implements OnInit {
       });
   }
 
-  private loadLanguages(userId: string): void {
+  private loadLanguages(): void {
     this.languagesLoading.set(true);
 
     this.languagesService
-      .getLanguagesByUserId(userId)
+      .getMyLanguages()
       .pipe(
         finalize(() => this.languagesLoading.set(false)),
         takeUntilDestroyed(this.destroyRef),

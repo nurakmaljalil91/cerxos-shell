@@ -281,7 +281,6 @@ export class SettingsPage implements OnInit {
           value,
         })
       : this.userPreferencesService.createUserPreference({
-          userId,
           key,
           value,
         });

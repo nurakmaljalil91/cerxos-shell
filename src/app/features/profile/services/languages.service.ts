@@ -19,16 +19,12 @@ export class LanguagesService {
   private readonly mock = inject(LanguagesMock);
   private readonly endpoint = `${environment.apiBaseUrl}/api/languages`;
 
-  getLanguagesByUserId(
-    userId: string,
-  ): Observable<BaseResponseOfPaginatedEnumerableOfLanguageDto> {
+  getMyLanguages(): Observable<BaseResponseOfPaginatedEnumerableOfLanguageDto> {
     if (environment.testMode) {
-      return this.mock.getLanguagesByUserId(userId);
+      return this.mock.getMyLanguages();
     }
 
-    return this.http.get<BaseResponseOfPaginatedEnumerableOfLanguageDto>(
-      `${this.endpoint}?userId=${encodeURIComponent(userId)}`,
-    );
+    return this.http.get<BaseResponseOfPaginatedEnumerableOfLanguageDto>(`${this.endpoint}/me`);
   }
 
   createLanguage(command: CreateLanguageCommand): Observable<BaseResponseOfLanguageDto> {

@@ -43,12 +43,11 @@ export class AddressesMock {
     },
   ];
 
+  private readonly currentUserId = 'user-1';
   private nextId = 3;
 
-  getAddressesByUserId(
-    userId: string,
-  ): Observable<BaseResponseOfPaginatedEnumerableOfAddressDto> {
-    const items = this.addresses.filter((a) => a.userId === userId);
+  getMyAddresses(): Observable<BaseResponseOfPaginatedEnumerableOfAddressDto> {
+    const items = this.addresses.filter((a) => a.userId === this.currentUserId);
 
     const data: PaginatedEnumerableOfAddressDto = {
       items,
@@ -76,7 +75,7 @@ export class AddressesMock {
   createAddress(command: CreateAddressCommand): Observable<BaseResponseOfAddressDto> {
     const newAddress: AddressDto = {
       id: `addr-${this.nextId++}`,
-      userId: command.userId,
+      userId: this.currentUserId,
       label: command.label,
       type: command.type,
       line1: command.line1,

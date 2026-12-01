@@ -77,8 +77,6 @@ export interface BaseResponseOfAddressDto {
 
 /** Command to create a new address. */
 export interface CreateAddressCommand {
-    /** Gets or sets the user identifier. */
-    userId?: string;
     /** Gets or sets the address label. */
     label?: string | undefined;
     /** Gets or sets the address type (home, work, etc.). */
@@ -841,8 +839,6 @@ export interface BaseResponseOfUserPreferenceDto {
 
 /** Command to create a new user preference. */
 export interface CreateUserPreferenceCommand {
-    /** Gets or sets the user identifier. */
-    userId?: string;
     /** Gets or sets the preference key. */
     key?: string | undefined;
     /** Gets or sets the preference value. */
@@ -1148,8 +1144,6 @@ export interface LanguageDto {
 
 /** Command to create a new language record. */
 export interface CreateLanguageCommand {
-    /** Gets or sets the user identifier. */
-    userId?: string;
     /** Gets or sets the language name. */
     name?: string | undefined;
     /** Gets or sets the proficiency level. */

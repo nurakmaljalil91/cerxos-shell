@@ -196,7 +196,6 @@ describe('SettingsPage', () => {
     component.preferencesForm.controls.defaultLanding.setValue('planning');
 
     expect(userPreferencesServiceSpy.createUserPreference).toHaveBeenCalledWith({
-      userId: 'user-1',
       key: 'ui.defaultLanding',
       value: 'planning',
     });
@@ -264,7 +263,6 @@ describe('SettingsPage', () => {
     component.preferencesForm.controls.timeZone.setValue('Asia/Singapore');
 
     expect(userPreferencesServiceSpy.createUserPreference).toHaveBeenCalledWith({
-      userId: 'user-1',
       key: 'timezone',
       value: 'Asia/Singapore',
     });
