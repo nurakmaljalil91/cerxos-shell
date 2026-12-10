@@ -121,7 +121,7 @@
                           class="mx-2 flex items-center justify-between rounded-lg py-2 pl-11 pr-3 transition-colors hover:bg-[var(--cxs-color-surface-hover)]"
                           routerLinkActive="bg-[var(--cxs-color-surface-hover)]"
                           [routerLink]="childItem.route"
-                          [routerLinkActiveOptions]="{ exact: childItem.route === '/' }"
+                          [routerLinkActiveOptions]="{ exact: !!childItem.exact || childItem.route === '/' }"
                         >
                           <span
                             class="whitespace-nowrap overflow-hidden transition-all"
@@ -278,7 +278,7 @@
                             class="my-1 flex items-center justify-between rounded-lg py-2 pl-11 pr-3 hover:bg-[var(--cxs-color-surface-hover)]"
                             routerLinkActive="bg-[var(--cxs-color-surface-hover)]"
                             [routerLink]="childItem.route"
-                            [routerLinkActiveOptions]="{ exact: childItem.route === '/' }"
+                            [routerLinkActiveOptions]="{ exact: !!childItem.exact || childItem.route === '/' }"
                             (click)="closeDrawer()"
                           >
                             <span>{{ childItem.label }}</span>

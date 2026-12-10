@@ -15,6 +15,8 @@ type NavigationItem = {
   icon?: string[];
   requiredRoles?: string[];
   requiredPermissions?: string[];
+  /** Highlight only on an exact URL match, e.g. a parent route whose siblings are other pages. */
+  exact?: boolean;
   children?: NavigationItem[];
 }
 
@@ -69,17 +71,18 @@ export class ApplicationLayout {
     {
       label: 'Planning',
       icon: heroIconHelper('calendar'),
-      requiredRoles: ['Admin'],
+      requiredRoles: ['Admin', 'User'],
       children: [
-        { label: 'Calendar', route: '/planning', icon: heroIconHelper('calendar') },
+        { label: 'Calendar', route: '/planning', icon: heroIconHelper('calendar'), exact: true },
+        { label: 'Lists', route: '/planning/lists', icon: heroIconHelper('list-bullet') },
         {
           label: 'Manage Calendar',
           route: '/planning/manage-calendar',
           icon: heroIconHelper('cog-6-tooth'),
+          requiredRoles: ['Admin'],
         },
       ],
     },
-    { label: 'Planning', route: '/planning', icon: heroIconHelper('calendar'), requiredRoles: ['User'] },
     { label: 'Financial', route: '/financial', icon: heroIconHelper('banknotes') },
     { label: 'Habits', route: '/habits', icon: heroIconHelper('check-circle') },
     { label: 'Files', route: '/files', icon: heroIconHelper('folder'), requiredRoles: ['Admin'] },

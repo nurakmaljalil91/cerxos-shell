@@ -16,7 +16,10 @@ describe('ApplicationLayout', () => {
     userSessionSpy = jasmine.createSpyObj('UserSessionService', ['hasAnyRole', 'hasAnyPermission']);
     Object.defineProperty(userSessionSpy, 'session', { value: signal(null) });
     isAdmin = signal(true);
-    userSessionSpy.hasAnyRole.and.callFake((roles) => roles.includes('Admin') ? isAdmin() : true);
+    // Admins also hold the User role; everyone else is a plain User.
+    userSessionSpy.hasAnyRole.and.callFake((roles) =>
+      roles.some((role) => (isAdmin() ? ['Admin', 'User'] : ['User']).includes(role)),
+    );
     userSessionSpy.hasAnyPermission.and.returnValue(true);
 
     await TestBed.configureTestingModule({
@@ -44,18 +47,19 @@ describe('ApplicationLayout', () => {
   });
 
   it('should define navigation items for dashboard, profile, and settings', () => {
-    expect(component.navigations.length).toBe(9);
+    expect(component.navigations.length).toBe(8);
     expect(component.navigations[0].label).toBe('Dashboard');
     expect(component.navigations[1].label).toBe('Manage Identity');
     expect(component.navigations[2].label).toBe('Profile');
     expect(component.navigations[3].label).toBe('Planning');
-    expect(component.navigations[5].label).toBe('Financial');
-    expect(component.navigations[6].label).toBe('Habits');
-    expect(component.navigations[6].route).toBe('/habits');
-    expect(component.navigations[8].label).toBe('Settings');
+    expect(component.navigations[4].label).toBe('Financial');
+    expect(component.navigations[5].label).toBe('Habits');
+    expect(component.navigations[5].route).toBe('/habits');
+    expect(component.navigations[7].label).toBe('Settings');
     expect(component.navigations[1].requiredRoles).toEqual(['Admin']);
     expect(component.navigations[3].children?.map((item) => item.route)).toEqual([
       '/planning',
+      '/planning/lists',
       '/planning/manage-calendar',
     ]);
     expect(component.navigations[1].children?.map((item) => item.route)).toEqual([
@@ -78,13 +82,30 @@ describe('ApplicationLayout', () => {
     expect(component.filteredNavigations().some((item) => item.label === 'Manage Identity')).toBeFalse();
   });
 
-  it('should hide Manage Calendar for non-admin users while keeping Planning visible', () => {
+  it('shows Planning as one group with Calendar and Lists for users', () => {
     isAdmin.set(false);
 
-    const planning = component.filteredNavigations().find((item) => item.label === 'Planning');
+    const planning = component.filteredNavigations().filter((item) => item.label === 'Planning');
 
-    expect(planning).toBeTruthy();
-    expect(planning?.route).toBe('/planning');
+    expect(planning.length).toBe(1);
+    expect(planning[0].children?.map((item) => item.label)).toEqual(['Calendar', 'Lists']);
+    expect(planning[0].children?.[0].route).toBe('/planning');
+  });
+
+  it('adds Manage Calendar to the Planning group for admins', () => {
+    isAdmin.set(true);
+
+    const planning = component.filteredNavigations().filter((item) => item.label === 'Planning');
+
+    expect(planning.length).toBe(1);
+    expect(planning[0].children?.map((item) => item.label)).toEqual(['Calendar', 'Lists', 'Manage Calendar']);
+  });
+
+  it('highlights Calendar only on an exact match so Lists does not light it up', () => {
+    const planning = component.navigations.find((item) => item.label === 'Planning');
+
+    expect(planning?.children?.find((item) => item.label === 'Calendar')?.exact).toBeTrue();
+    expect(planning?.children?.find((item) => item.label === 'Lists')?.exact).toBeUndefined();
   });
 
   it('should toggle sidebar collapsed state', () => {
