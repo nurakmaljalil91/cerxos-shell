@@ -1,0 +1,234 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
+  <header>
+    <h1 class="text-2xl font-semibold">Friends</h1>
+    <p class="text-sm text-gray-500 dark:text-gray-400">
+      Find people, answer friend requests, and see what your friends share with you.
+    </p>
+  </header>
+
+  <!-- Results of actions, read out by screen readers. -->
+  <p aria-live="polite" class="sr-only" data-testid="friends-status" role="status">{{ status() }}</p>
+
+  @if (error()) {
+    <cxs-alert data-testid="friends-error" variant="danger" [dismissible]="true" (closed)="error.set(null)">
+      {{ error() }}
+    </cxs-alert>
+  }
+
+  <cxs-card ariaLabelledby="friends-search-heading">
+    <h2 class="mb-3 text-lg font-semibold" id="friends-search-heading">Find people</h2>
+    <cxs-input
+      ariaDescribedby="friends-search-hint"
+      autocomplete="off"
+      data-testid="friends-search"
+      label="Search by username"
+      placeholder="Search by username"
+      type="search"
+      [value]="query()"
+      (valueChange)="onSearch($event)"
+    />
+    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400" data-testid="search-hint" id="friends-search-hint">
+      @if (showSearchHint()) {
+        Type at least 2 characters to search.
+      } @else if (searching()) {
+        Searching…
+      }
+    </p>
+
+    @if (searchError()) {
+      <cxs-alert variant="danger">{{ searchError() }}</cxs-alert>
+    }
+
+    @if (hasSearched() && !searching() && !searchError()) {
+      @if (results().length) {
+        <ul aria-label="Search results" class="divide-y divide-gray-200 dark:divide-gray-700" data-testid="search-results">
+          @for (person of results(); track person.userId) {
+            <li data-testid="search-result">
+              <app-person-row [profile]="person">
+                @switch (person.relationship) {
+                  @case ('friends') {
+                    <cxs-badge size="sm" variant="neutral">Friends</cxs-badge>
+                  }
+                  @case ('request_sent') {
+                    <cxs-button
+                      size="sm"
+                      variant="outline"
+                      [ariaLabel]="'Cancel request to ' + displayNameOf(person)"
+                      [loading]="busyUserId() === person.userId"
+                      (click)="cancelRequest(person)"
+                      >Cancel request</cxs-button
+                    >
+                  }
+                  @case ('request_received') {
+                    <cxs-button
+                      size="sm"
+                      [ariaLabel]="'Accept friend request from ' + displayNameOf(person)"
+                      [loading]="busyUserId() === person.userId"
+                      (click)="accept(person)"
+                      >Accept</cxs-button
+                    >
+                  }
+                  @case ('blocked') {
+                    <cxs-badge size="sm" variant="danger">Blocked</cxs-badge>
+                  }
+                  @default {
+                    <cxs-button
+                      icon="plus"
+                      size="sm"
+                      [ariaLabel]="'Add ' + displayNameOf(person) + ' as a friend'"
+                      [loading]="busyUserId() === person.userId"
+                      (click)="sendRequest(person)"
+                      >Add friend</cxs-button
+                    >
+                  }
+                }
+              </app-person-row>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="py-3 text-sm text-gray-500 dark:text-gray-400" data-testid="search-empty">
+          No one found with a username starting with “{{ query().trim() }}”.
+        </p>
+      }
+    }
+  </cxs-card>
+
+  @if (loading()) {
+    <p class="text-sm text-gray-500 dark:text-gray-400" data-testid="friends-loading">Loading your friends…</p>
+  } @else {
+    <cxs-card ariaLabelledby="friends-incoming-heading" data-testid="section-incoming">
+      <h2 class="mb-1 flex items-center gap-2 text-lg font-semibold" id="friends-incoming-heading">
+        Friend requests
+        @if (incoming().length) {
+          <cxs-badge size="sm">{{ incoming().length }}</cxs-badge>
+        }
+      </h2>
+      @if (incoming().length) {
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          @for (request of incoming(); track request.id) {
+            <li data-testid="incoming-request">
+              <app-person-row [profile]="request.user">
+                <cxs-button
+                  size="sm"
+                  [ariaLabel]="'Accept friend request from ' + displayNameOf(request.user)"
+                  [loading]="busyUserId() === request.user.userId"
+                  (click)="accept(request.user, request.id)"
+                  >Accept</cxs-button
+                >
+                <cxs-button
+                  size="sm"
+                  variant="outline"
+                  [ariaLabel]="'Decline friend request from ' + displayNameOf(request.user)"
+                  [disabled]="busyUserId() === request.user.userId"
+                  (click)="decline(request)"
+                  >Decline</cxs-button
+                >
+              </app-person-row>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="py-2 text-sm text-gray-500 dark:text-gray-400">No friend requests right now.</p>
+      }
+    </cxs-card>
+
+    <cxs-card ariaLabelledby="friends-list-heading" data-testid="section-friends">
+      <h2 class="mb-1 text-lg font-semibold" id="friends-list-heading">Your friends</h2>
+      @if (friends().length) {
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          @for (friendship of friends(); track friendship.id) {
+            <li data-testid="friend">
+              <app-person-row [profile]="friendship.user">
+                <cxs-button
+                  size="sm"
+                  variant="outline"
+                  [ariaLabel]="'Remove ' + displayNameOf(friendship.user) + ' from friends'"
+                  [loading]="busyUserId() === friendship.user.userId"
+                  (click)="askRemove(friendship.user)"
+                  >Remove</cxs-button
+                >
+                <cxs-button
+                  size="sm"
+                  variant="ghost"
+                  [ariaLabel]="'Block ' + displayNameOf(friendship.user)"
+                  [disabled]="busyUserId() === friendship.user.userId"
+                  (click)="askBlock(friendship.user)"
+                  >Block</cxs-button
+                >
+              </app-person-row>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="py-2 text-sm text-gray-500 dark:text-gray-400" data-testid="friends-empty">
+          You have no friends here yet. Search for people above to send your first friend request.
+        </p>
+      }
+    </cxs-card>
+
+    <cxs-card ariaLabelledby="friends-sent-heading" data-testid="section-outgoing">
+      <h2 class="mb-1 text-lg font-semibold" id="friends-sent-heading">Sent requests</h2>
+      @if (outgoing().length) {
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          @for (request of outgoing(); track request.id) {
+            <li data-testid="outgoing-request">
+              <app-person-row [profile]="request.user">
+                <cxs-button
+                  size="sm"
+                  variant="outline"
+                  [ariaLabel]="'Cancel request to ' + displayNameOf(request.user)"
+                  [loading]="busyUserId() === request.user.userId"
+                  (click)="cancelRequest(request.user, request.id)"
+                  >Cancel request</cxs-button
+                >
+              </app-person-row>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="py-2 text-sm text-gray-500 dark:text-gray-400">You have no pending sent requests.</p>
+      }
+    </cxs-card>
+
+    <cxs-card ariaLabelledby="friends-blocked-heading" data-testid="section-blocked">
+      <h2 class="mb-1 text-lg font-semibold" id="friends-blocked-heading">Blocked users</h2>
+      @if (blocked().length) {
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          @for (entry of blocked(); track entry.user.userId) {
+            <li data-testid="blocked-user">
+              <app-person-row [profile]="entry.user">
+                <cxs-button
+                  size="sm"
+                  variant="outline"
+                  [ariaLabel]="'Unblock ' + displayNameOf(entry.user)"
+                  [loading]="busyUserId() === entry.user.userId"
+                  (click)="unblock(entry.user)"
+                  >Unblock</cxs-button
+                >
+              </app-person-row>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="py-2 text-sm text-gray-500 dark:text-gray-400">You have not blocked anyone.</p>
+      }
+    </cxs-card>
+  }
+
+  <cxs-dialog
+    size="sm"
+    [ariaLabel]="confirmTitle()"
+    [description]="confirmDescription()"
+    [open]="!!confirmation()"
+    [title]="confirmTitle()"
+    (closed)="cancelConfirmation()"
+  >
+    <div class="flex justify-end gap-2" cxsDialogActions>
+      <cxs-button data-testid="confirm-cancel" variant="outline" (click)="cancelConfirmation()">Cancel</cxs-button>
+      <cxs-button data-testid="confirm-ok" variant="danger" (click)="confirm()">
+        {{ confirmation()?.action === 'block' ? 'Block' : 'Remove' }}
+      </cxs-button>
+    </div>
+  </cxs-dialog>
+</div>

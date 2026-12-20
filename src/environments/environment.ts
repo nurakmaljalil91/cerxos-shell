@@ -3,5 +3,6 @@ export const environment = {
   production: true,
   apiBaseUrl: '/api/users',
   fileServiceBaseUrl: '/api/files',
+  plannerServiceBaseUrl: '/api/planner',
   notificationServiceBaseUrl: '/api/notifications',
 };

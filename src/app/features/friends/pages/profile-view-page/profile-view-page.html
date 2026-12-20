@@ -1,0 +1,113 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
+  <a class="text-sm hover:underline focus-visible:underline" data-testid="back-to-friends" routerLink="/friends"
+    >&larr; Back to Friends</a
+  >
+
+  <p aria-live="polite" class="sr-only" data-testid="profile-status" role="status">{{ status() }}</p>
+
+  @if (error()) {
+    <cxs-alert data-testid="profile-error" variant="danger" [dismissible]="true" (closed)="error.set(null)">
+      {{ error() }}
+    </cxs-alert>
+  }
+
+  @if (loading()) {
+    <p class="text-sm text-gray-500 dark:text-gray-400">Loading profile…</p>
+  } @else if (notFound()) {
+    <cxs-alert data-testid="profile-not-found" title="This person is not available" variant="neutral">
+      The account may have been deleted, or you cannot see it.
+    </cxs-alert>
+  } @else if (profile(); as person) {
+    <cxs-card ariaLabelledby="profile-name">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <cxs-avatar size="lg" [alt]="''" [name]="name()" [src]="person.imageUrl ?? undefined" />
+        <div class="min-w-0 flex-1">
+          <h1 class="truncate text-2xl font-semibold" id="profile-name">{{ name() }}</h1>
+          <p class="text-sm text-gray-500 dark:text-gray-400">&#64;{{ person.username }}</p>
+          @if (person.bio) {
+            <p class="mt-2 whitespace-pre-line" data-testid="profile-bio">{{ person.bio }}</p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2" data-testid="profile-actions">
+          @switch (relationship()) {
+            @case ('friends') {
+              <cxs-badge variant="neutral">Friends</cxs-badge>
+            }
+            @case ('request_sent') {
+              <cxs-button size="sm" variant="outline" [loading]="busy()" (click)="cancelRequest()"
+                >Cancel request</cxs-button
+              >
+            }
+            @case ('request_received') {
+              <cxs-button size="sm" [loading]="busy()" (click)="accept()">Accept</cxs-button>
+              <cxs-button size="sm" variant="outline" [disabled]="busy()" (click)="decline()">Decline</cxs-button>
+            }
+            @case ('blocked') {
+              <cxs-button size="sm" variant="outline" [loading]="busy()" (click)="unblock()">Unblock</cxs-button>
+            }
+            @case ('none') {
+              <cxs-button icon="plus" size="sm" [loading]="busy()" (click)="addFriend()">Add friend</cxs-button>
+            }
+          }
+          @if (!isSelf() && relationship() !== 'blocked') {
+            <cxs-button
+              size="sm"
+              variant="ghost"
+              [ariaLabel]="'Block ' + name()"
+              [disabled]="busy()"
+              (click)="confirmBlock.set(true)"
+              >Block</cxs-button
+            >
+          }
+        </div>
+      </div>
+    </cxs-card>
+
+    @if (relationship() === 'friends') {
+      <cxs-card ariaLabelledby="shared-wishlists-heading" data-testid="shared-wishlists">
+        <h2 class="mb-2 text-lg font-semibold" id="shared-wishlists-heading">Shared wishlists</h2>
+        @if (wishlistsError()) {
+          <cxs-alert variant="danger">{{ wishlistsError() }}</cxs-alert>
+        } @else if (wishlists().length) {
+          <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            @for (list of wishlists(); track list.id) {
+              <li>
+                <a
+                  class="flex items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-[var(--cxs-color-surface-hover)] focus-visible:bg-[var(--cxs-color-surface-hover)]"
+                  data-testid="shared-wishlist"
+                  [routerLink]="['/planning/lists/shared', list.id]"
+                >
+                  <span class="font-medium">{{ list.name }}</span>
+                  <span class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ list.openCount }} to buy
+                    @if (formatTotals(list.unboughtTotals)) {
+                      · {{ formatTotals(list.unboughtTotals) }}
+                    }
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text-sm text-gray-500 dark:text-gray-400" data-testid="no-shared-wishlists">
+            {{ name() }} is not sharing any wishlists yet.
+          </p>
+        }
+      </cxs-card>
+    }
+  }
+
+  <cxs-dialog
+    description="They will be removed from your friends and requests, and will not be able to find you or send you requests."
+    size="sm"
+    [ariaLabel]="'Block ' + name() + '?'"
+    [open]="confirmBlock()"
+    [title]="'Block ' + name() + '?'"
+    (closed)="confirmBlock.set(false)"
+  >
+    <div class="flex justify-end gap-2" cxsDialogActions>
+      <cxs-button variant="outline" (click)="confirmBlock.set(false)">Cancel</cxs-button>
+      <cxs-button data-testid="confirm-block" variant="danger" (click)="block()">Block</cxs-button>
+    </div>
+  </cxs-dialog>
+</div>

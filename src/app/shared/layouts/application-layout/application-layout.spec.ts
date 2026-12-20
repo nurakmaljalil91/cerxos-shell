@@ -5,12 +5,15 @@ import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { UserSessionService } from '../../../core/services/user-session.service';
 import { OnboardingService } from '../../../core/services/onboarding.service';
+import { FriendRequestsCountService } from '../../../features/friends/services/friend-requests-count.service';
 
 describe('ApplicationLayout', () => {
   let component: ApplicationLayout;
   let fixture: ComponentFixture<ApplicationLayout>;
   let userSessionSpy: jasmine.SpyObj<Pick<UserSessionService, 'hasAnyRole' | 'hasAnyPermission'>>;
   let isAdmin: WritableSignal<boolean>;
+  let incomingRequests: WritableSignal<number>;
+  let refreshSpy: jasmine.Spy;
 
   beforeEach(async () => {
     userSessionSpy = jasmine.createSpyObj('UserSessionService', ['hasAnyRole', 'hasAnyPermission']);
@@ -21,6 +24,8 @@ describe('ApplicationLayout', () => {
       roles.some((role) => (isAdmin() ? ['Admin', 'User'] : ['User']).includes(role)),
     );
     userSessionSpy.hasAnyPermission.and.returnValue(true);
+    incomingRequests = signal(0);
+    refreshSpy = jasmine.createSpy('refresh');
 
     await TestBed.configureTestingModule({
       imports: [ApplicationLayout],
@@ -29,6 +34,10 @@ describe('ApplicationLayout', () => {
         provideRouter([]),
         provideHttpClient(),
         { provide: UserSessionService, useValue: userSessionSpy },
+        {
+          provide: FriendRequestsCountService,
+          useValue: { incoming: incomingRequests.asReadonly(), refresh: refreshSpy, set: (): void => undefined },
+        },
       ],
     }).compileComponents();
 
@@ -47,17 +56,19 @@ describe('ApplicationLayout', () => {
   });
 
   it('should define navigation items for dashboard, profile, and settings', () => {
-    expect(component.navigations.length).toBe(8);
+    expect(component.navigations.length).toBe(9);
     expect(component.navigations[0].label).toBe('Dashboard');
     expect(component.navigations[1].label).toBe('Manage Identity');
     expect(component.navigations[2].label).toBe('Profile');
-    expect(component.navigations[3].label).toBe('Planning');
-    expect(component.navigations[4].label).toBe('Financial');
-    expect(component.navigations[5].label).toBe('Habits');
-    expect(component.navigations[5].route).toBe('/habits');
-    expect(component.navigations[7].label).toBe('Settings');
+    expect(component.navigations[3].label).toBe('Friends');
+    expect(component.navigations[3].route).toBe('/friends');
+    expect(component.navigations[4].label).toBe('Planning');
+    expect(component.navigations[5].label).toBe('Financial');
+    expect(component.navigations[6].label).toBe('Habits');
+    expect(component.navigations[6].route).toBe('/habits');
+    expect(component.navigations[8].label).toBe('Settings');
     expect(component.navigations[1].requiredRoles).toEqual(['Admin']);
-    expect(component.navigations[3].children?.map((item) => item.route)).toEqual([
+    expect(component.navigations[4].children?.map((item) => item.route)).toEqual([
       '/planning',
       '/planning/lists',
       '/planning/manage-calendar',
@@ -68,6 +79,26 @@ describe('ApplicationLayout', () => {
       '/identity/roles',
       '/identity/permissions',
     ]);
+  });
+
+  it('should load the friend request count on start', () => {
+    expect(refreshSpy).toHaveBeenCalled();
+  });
+
+  it('should show the incoming friend request count on the Friends entry', async () => {
+    const friendsLink = (): HTMLAnchorElement =>
+      Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>).find((a) =>
+        a.textContent?.includes('Friends'),
+      )!;
+    expect(friendsLink().querySelector('[data-testid="nav-badge"]')).toBeNull();
+
+    incomingRequests.set(2);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const badge = friendsLink().querySelector('[data-testid="nav-badge"]');
+    expect(badge?.textContent?.trim()).toBe('2');
+    expect(friendsLink().textContent).toContain('2 pending friend requests');
   });
 
   it('should show Manage Identity for Admin users', () => {

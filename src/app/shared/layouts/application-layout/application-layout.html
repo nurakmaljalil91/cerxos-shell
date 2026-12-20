@@ -185,6 +185,10 @@
                   >
                     {{ navigationItem.label }}
                   </span>
+                  @if (navigationItem.badge?.count(); as count) {
+                    <cxs-badge aria-hidden="true" data-testid="nav-badge" size="sm">{{ count }}</cxs-badge>
+                    <span class="sr-only">, {{ navigationItem.badge!.label(count) }}</span>
+                  }
                 </a>
               }
             </li>
@@ -330,6 +334,10 @@
                       }
                     </svg>
                     <span>{{ navigationItem.label }}</span>
+                    @if (navigationItem.badge?.count(); as count) {
+                      <cxs-badge aria-hidden="true" size="sm">{{ count }}</cxs-badge>
+                      <span class="sr-only">, {{ navigationItem.badge!.label(count) }}</span>
+                    }
                   </a>
                 }
               </li>

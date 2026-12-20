@@ -73,6 +73,18 @@ export const routes: Routes = [
           import('./features/profile/pages/profile-page/profile-page').then((m) => m.ProfilePage),
       },
       {
+        path: 'friends',
+        loadComponent: () =>
+          import('./features/friends/pages/friends-page/friends-page').then((m) => m.FriendsPage),
+      },
+      {
+        path: 'friends/:userId',
+        loadComponent: () =>
+          import('./features/friends/pages/profile-view-page/profile-view-page').then(
+            (m) => m.ProfileViewPage,
+          ),
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/pages/settings-page/settings-page').then(

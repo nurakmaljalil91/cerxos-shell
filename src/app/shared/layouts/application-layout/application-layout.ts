@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, Signal, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { HeroIconHelperPipe } from '../../pipes/hero-icon-helper.pipe';
 import { heroIconHelper } from '../../functions/hero-icon-helper.fx';
@@ -8,6 +8,7 @@ import { UserSessionService } from '../../../core/services/user-session.service'
 import { NgOptimizedImage } from '@angular/common';
 import { CxsBadgeComponent, CxsButtonComponent, CxsDialogComponent } from 'cerxos-ui';
 import { OnboardingService } from '../../../core/services/onboarding.service';
+import { FriendRequestsCountService } from '../../../features/friends/services/friend-requests-count.service';
 
 type NavigationItem = {
   label: string;
@@ -18,6 +19,8 @@ type NavigationItem = {
   /** Highlight only on an exact URL match, e.g. a parent route whose siblings are other pages. */
   exact?: boolean;
   children?: NavigationItem[];
+  /** A count shown next to the label when above zero, with its accessible description. */
+  badge?: { count: Signal<number>; label: (count: number) => string };
 }
 
 @Component({
@@ -38,12 +41,13 @@ type NavigationItem = {
   templateUrl: './application-layout.html',
   styleUrl: './application-layout.css',
 })
-export class ApplicationLayout {
+export class ApplicationLayout implements OnInit {
   readonly collapsed = signal<boolean>(false);
   readonly drawerOpened = signal<boolean>(false);
   private userSessionService = inject(UserSessionService);
   private readonly onboardingService = inject(OnboardingService);
   private readonly router = inject(Router);
+  private readonly friendRequests = inject(FriendRequestsCountService);
   readonly welcomeOpen = this.onboardingService.welcomeOpen;
   readonly expandedGroups = signal<Record<string, boolean>>({
     'Manage Identity': false,
@@ -68,6 +72,15 @@ export class ApplicationLayout {
       ],
     },
     { label: 'Profile', route: '/profile', icon: heroIconHelper('user') },
+    {
+      label: 'Friends',
+      route: '/friends',
+      icon: heroIconHelper('user-group'),
+      badge: {
+        count: this.friendRequests.incoming,
+        label: (count) => `${count} pending friend ${count === 1 ? 'request' : 'requests'}`,
+      },
+    },
     {
       label: 'Planning',
       icon: heroIconHelper('calendar'),
@@ -116,6 +129,10 @@ export class ApplicationLayout {
     if (saveDrawerState !== null) {
       this.collapsed.set(saveDrawerState === '1');
     }
+  }
+
+  ngOnInit(): void {
+    this.friendRequests.refresh();
   }
 
   toggleSidebar(): void {
