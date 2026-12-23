@@ -69,6 +69,16 @@ export class ProfileProjectsTab extends CareerTabBase<ProjectDto, CreateProjectC
     return item.title ?? 'Project';
   }
 
+  /** Short link text for a web URL ("GitHub", or the host name); null when the value is not an http(s) URL. */
+  linkLabel(url: string | null | undefined): string | null {
+    if (!url || !/^https?:\/\//i.test(url) || !URL.canParse(url)) {
+      return null;
+    }
+
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return host === 'github.com' ? 'GitHub' : host;
+  }
+
   protected list(): Observable<BaseResponseOfProjectDtoList> {
     return this.service.listMine();
   }

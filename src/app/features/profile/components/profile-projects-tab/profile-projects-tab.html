@@ -26,6 +26,23 @@
       [showGlobalSearch]="false"
       [showPagination]="false"
     >
+      <ng-template cxsDataTableCell="techStack" let-value="value">
+        <div class="max-w-80 break-words">{{ value || '—' }}</div>
+      </ng-template>
+      <ng-template cxsDataTableCell="url" let-value="value">
+        @if (linkLabel(value); as label) {
+          <a
+            class="whitespace-nowrap text-(--cxs-color-primary) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--cxs-color-focus)"
+            rel="noopener noreferrer"
+            target="_blank"
+            [href]="value"
+            [title]="value"
+            >{{ label }} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a
+          >
+        } @else {
+          <div class="max-w-48 break-words">{{ value || '—' }}</div>
+        }
+      </ng-template>
       <ng-template cxsDataTableCell="actions" let-row>
         <div class="flex gap-1">
           <cxs-button size="sm" variant="ghost" (click)="openEdit($any(row['id']))">Edit</cxs-button>

@@ -90,6 +90,25 @@ describe('ProfileProjectsTab', () => {
     expect(component.items()).toEqual([]);
   });
 
+  it('shows the URL as a short link that opens in a new tab', () => {
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('td a');
+
+    expect(link?.textContent).toContain('cerxos.example');
+    expect(link?.textContent).not.toContain('https://');
+    expect(link?.getAttribute('href')).toBe('https://cerxos.example');
+    expect(link?.target).toBe('_blank');
+    expect(link?.rel).toBe('noopener noreferrer');
+  });
+
+  it('labels links by site and leaves non-web values as text', () => {
+    expect(component.linkLabel('https://github.com/user/repo')).toBe('GitHub');
+    expect(component.linkLabel('https://www.example.com/a/b')).toBe('example.com');
+    expect(component.linkLabel('javascript:alert(1)')).toBeNull();
+    expect(component.linkLabel('example.com')).toBeNull();
+    expect(component.linkLabel('')).toBeNull();
+    expect(component.linkLabel(undefined)).toBeNull();
+  });
+
   it('limits the end-date picker to the start date', async () => {
     component.openEdit('project-1');
     fixture.detectChanges();
