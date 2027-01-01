@@ -21,4 +21,15 @@ describe('LayoutProfileMenu', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should go to the login page and sign out', async () => {
+    const signOut = spyOn(component.authenticationService, 'signOut');
+    const navigate = spyOn(component.router, 'navigate').and.resolveTo(true);
+
+    component.signOut();
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith(['/login']);
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
 });

@@ -6,7 +6,7 @@ import { AuthenticationMock } from './authentication.mock';
 import { environment } from '../../../environments/environment';
 import { provideZonelessChangeDetection, signal, WritableSignal } from '@angular/core';
 import { BaseResponseOfLoginResponse, LoginCommand } from '../../shared/models/model';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { UserSessionService } from './user-session.service';
 
 describe('AuthenticationService', () => {
@@ -165,6 +165,7 @@ describe('AuthenticationService', () => {
         expect(httpClientSpy.post).toHaveBeenCalledWith(
           `${environment.apiBaseUrl}/api/authentications/login`,
           request,
+          { headers: { 'X-Cerxos-Client': 'web' } },
         );
         expect(tokenServiceSpy.set).toHaveBeenCalledWith('api-token');
         expect(tokenServiceSpy.setRefreshToken).toHaveBeenCalledWith('refresh-token');
@@ -212,6 +213,7 @@ describe('AuthenticationService', () => {
         expect(httpClientSpy.post).toHaveBeenCalledWith(
           `${environment.apiBaseUrl}/api/authentications/refresh`,
           { refreshToken: 'refresh-token' },
+          { headers: { 'X-Cerxos-Client': 'web' } },
         );
         expect(tokenServiceSpy.set).toHaveBeenCalledWith('new-token');
         expect(tokenServiceSpy.setRefreshToken).toHaveBeenCalledWith('new-refresh');
@@ -254,6 +256,57 @@ describe('AuthenticationService', () => {
         expect(result).toEqual(response);
         done();
       });
+    });
+  });
+
+  describe('signOut', () => {
+    const logoutUrl = `${environment.apiBaseUrl}/api/authentications/logout`;
+
+    beforeEach(() => {
+      environment.testMode = false;
+      tokenServiceSpy.getRefreshToken.and.returnValue('refresh-token');
+      tokenServiceSpy.clear.and.callFake(() => {
+        tokenState.set(null);
+        tokenServiceSpy.getRefreshToken.and.returnValue(null);
+      });
+      tokenState.set('token');
+    });
+
+    it('should sign out locally without waiting and end the session on the server', () => {
+      const pending = new Subject<unknown>();
+      httpClientSpy.post.and.returnValue(pending);
+
+      service.signOut();
+
+      expect(httpClientSpy.post).toHaveBeenCalledOnceWith(logoutUrl, {
+        refreshToken: 'refresh-token',
+      });
+      expect(pending.observed).toBeTrue();
+      expect(service.isAuthenticated()).toBeFalse();
+      expect(userSessionServiceSpy.clear).toHaveBeenCalled();
+    });
+
+    it('should sign out without an error when the server cannot be reached', () => {
+      httpClientSpy.post.and.returnValue(throwError(() => new Error('offline')));
+
+      expect(() => service.signOut()).not.toThrow();
+      expect(service.isAuthenticated()).toBeFalse();
+    });
+
+    it('should not call the server without a refresh token', () => {
+      tokenServiceSpy.getRefreshToken.and.returnValue(null);
+
+      service.signOut();
+
+      expect(httpClientSpy.post).not.toHaveBeenCalled();
+      expect(service.isAuthenticated()).toBeFalse();
+    });
+
+    it('should not call the server when only the local session is cleared', () => {
+      service.logout();
+
+      expect(httpClientSpy.post).not.toHaveBeenCalled();
+      expect(service.isAuthenticated()).toBeFalse();
     });
   });
 });

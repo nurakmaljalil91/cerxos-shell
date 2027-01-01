@@ -18,12 +18,12 @@ describe('authenticationInterceptor', () => {
     TestBed.runInInjectionContext(() => authenticationInterceptor(req, next));
 
   let tokenServiceSpy: jasmine.SpyObj<TokenService>;
-  let authServiceSpy: jasmine.SpyObj<Pick<AuthenticationService, 'refreshTokens' | 'logout'>>;
+  let authServiceSpy: jasmine.SpyObj<Pick<AuthenticationService, 'refreshTokens' | 'logout' | 'signOut'>>;
   let routerSpy: jasmine.SpyObj<Pick<Router, 'navigate'> & { url: string }>;
 
   beforeEach(() => {
     tokenServiceSpy = jasmine.createSpyObj(TokenService, ['get']);
-    authServiceSpy = jasmine.createSpyObj('AuthenticationService', ['refreshTokens', 'logout']);
+    authServiceSpy = jasmine.createSpyObj('AuthenticationService', ['refreshTokens', 'logout', 'signOut']);
     routerSpy = jasmine.createSpyObj<Pick<Router, 'navigate'> & { url: string }>('Router', ['navigate']);
     routerSpy.url = '/';
 
@@ -105,6 +105,7 @@ describe('authenticationInterceptor', () => {
     interceptor(mockRequest, next).subscribe({
       error: () => {
         expect(authServiceSpy.logout).toHaveBeenCalled();
+        expect(authServiceSpy.signOut).not.toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], {
           queryParams: { reason: 'session-expired' }
         });

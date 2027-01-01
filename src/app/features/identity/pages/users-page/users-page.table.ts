@@ -1,5 +1,6 @@
 import { CxsDataTableColumn } from 'cerxos-ui';
 import { UserDto } from '../../../../shared/models/model';
+import { toLocalDateTime } from './local-date-time';
 
 export const USER_COLUMNS: CxsDataTableColumn[] = [
   { key: 'username', label: 'Username', filterable: true, sortable: true },
@@ -8,6 +9,7 @@ export const USER_COLUMNS: CxsDataTableColumn[] = [
   { key: 'phoneNumber', label: 'Phone' },
   { key: 'phoneNumberConfirm', label: 'Phone Confirm' },
   { key: 'twoFactorEnabled', label: '2-FA' },
+  { key: 'lastLoginAt', label: 'Last login', sortable: true },
   { key: 'roles', label: 'Roles', filterable: true, sortable: true },
   {
     key: 'locked',
@@ -46,6 +48,7 @@ export function toUserTableRow(user: UserDto): Record<string, unknown> {
     phoneNumberConfirm: user.phoneNumberConfirm ? 'Yes' : 'No',
     emailConfirm: user.emailConfirm ? 'Yes' : 'No',
     twoFactorEnabled: user.twoFactorEnabled ? 'Yes' : 'No',
+    lastLoginAt: toLocalDateTime(user.lastLoginAt, 'Never'),
     roles: user.roles?.length ? user.roles.join(', ') : undefined,
     locked: user.isLocked ? 'Yes' : 'No',
     isDeleted: user.isDeleted ? 'Yes' : 'No',

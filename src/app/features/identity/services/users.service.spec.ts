@@ -342,4 +342,23 @@ describe('UsersService', () => {
       done();
     });
   });
+
+  it('should read and revoke sign-in activity through the user routes', () => {
+    environment.testMode = false;
+    httpClientSpy.get.and.returnValue(of({ success: true }));
+    httpClientSpy.post.and.returnValue(of({ success: true }));
+    const url = `${environment.apiBaseUrl}/api/users/user-1`;
+
+    service.getUserSessions('user-1', 2, 5).subscribe();
+    service.getUserLoginAttempts('user-1', 1, 5).subscribe();
+    service.revokeUserSession('user-1', 'session-1').subscribe();
+
+    expect(httpClientSpy.get).toHaveBeenCalledWith(`${url}/sessions`, {
+      params: { page: 2, total: 5 },
+    });
+    expect(httpClientSpy.get).toHaveBeenCalledWith(`${url}/login-attempts`, {
+      params: { page: 1, total: 5 },
+    });
+    expect(httpClientSpy.post).toHaveBeenCalledWith(`${url}/sessions/session-1/revoke`, {});
+  });
 });

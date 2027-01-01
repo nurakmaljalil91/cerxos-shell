@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { TokenService } from './token.service';
 import {
   catchError,
+  EMPTY,
   finalize,
   map,
   Observable,
@@ -21,6 +22,9 @@ import {
 } from '../../shared/models/model';
 import { AuthenticationMock } from './authentication.mock';
 import { UserSessionService } from './user-session.service';
+
+/** Tells UserService which Cerxos client is signing in, so admins can recognise the session. */
+const CLIENT_HEADERS = { headers: { 'X-Cerxos-Client': 'web' } };
 
 @Injectable({
   providedIn: 'root',
@@ -52,7 +56,11 @@ export class AuthenticationService {
         );
       }
       return this.http
-        .post<BaseResponseOfLoginResponse>(`${this.authenticationEndpoint}/login`, request)
+        .post<BaseResponseOfLoginResponse>(
+          `${this.authenticationEndpoint}/login`,
+          request,
+          CLIENT_HEADERS,
+        )
         .pipe(
           tap((response) => {
             this.storeTokens(response);
@@ -75,9 +83,11 @@ export class AuthenticationService {
     const request$ = (
       environment.testMode
         ? this.mock.refresh(refreshToken)
-        : this.http.post<BaseResponseOfLoginResponse>(`${this.authenticationEndpoint}/refresh`, {
-            refreshToken,
-          })
+        : this.http.post<BaseResponseOfLoginResponse>(
+            `${this.authenticationEndpoint}/refresh`,
+            { refreshToken },
+            CLIENT_HEADERS,
+          )
     ).pipe(
       tap((response) => {
         this.storeTokens(response);
@@ -99,6 +109,25 @@ export class AuthenticationService {
     return this.http.post<BaseResponseOfString>(`${this.authenticationEndpoint}/register`, request);
   }
 
+  /**
+   * Signs out at the user's request: locally at once, and on the server in the background.
+   * A server that cannot be reached does not matter to the user; the session then expires by itself.
+   */
+  signOut(): void {
+    const refreshToken = this.tokenService.getRefreshToken();
+    this.logout();
+
+    if (!refreshToken || environment.testMode) {
+      return;
+    }
+
+    this.http
+      .post<BaseResponseOfString>(`${this.authenticationEndpoint}/logout`, { refreshToken })
+      .pipe(catchError(() => EMPTY))
+      .subscribe();
+  }
+
+  /** Clears the local session only, for example after the server rejected it. */
   logout(): void {
     this.tokenService.clear();
     this._user.set(null);

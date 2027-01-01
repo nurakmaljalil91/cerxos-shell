@@ -5,7 +5,10 @@ import { environment } from '../../../../environments/environment';
 import {
   AssignRoleToUserCommand,
   BaseResponseOfPaginatedEnumerableOfUserDto,
+  BaseResponseOfPaginatedEnumerableOfUserLoginAttemptDto,
+  BaseResponseOfPaginatedEnumerableOfUserSignInSessionDto,
   BaseResponseOfUserDto,
+  BaseResponseOfUserSignInSessionDto,
   CreateUserCommand,
   UpdateUserCommand,
 } from '../../../shared/models/model';
@@ -46,6 +49,50 @@ export class UsersService {
     }
 
     return this.http.get<BaseResponseOfUserDto>(`${this.usersEndpoint}/me`);
+  }
+
+  getUserSessions(
+    userId: string,
+    page: number,
+    total: number,
+  ): Observable<BaseResponseOfPaginatedEnumerableOfUserSignInSessionDto> {
+    if (environment.testMode) {
+      return this.mock.getUserSessions(userId, page, total);
+    }
+
+    return this.http.get<BaseResponseOfPaginatedEnumerableOfUserSignInSessionDto>(
+      `${this.usersEndpoint}/${userId}/sessions`,
+      { params: { page, total } },
+    );
+  }
+
+  getUserLoginAttempts(
+    userId: string,
+    page: number,
+    total: number,
+  ): Observable<BaseResponseOfPaginatedEnumerableOfUserLoginAttemptDto> {
+    if (environment.testMode) {
+      return this.mock.getUserLoginAttempts(userId, page, total);
+    }
+
+    return this.http.get<BaseResponseOfPaginatedEnumerableOfUserLoginAttemptDto>(
+      `${this.usersEndpoint}/${userId}/login-attempts`,
+      { params: { page, total } },
+    );
+  }
+
+  revokeUserSession(
+    userId: string,
+    sessionId: string,
+  ): Observable<BaseResponseOfUserSignInSessionDto> {
+    if (environment.testMode) {
+      return this.mock.revokeUserSession(userId, sessionId);
+    }
+
+    return this.http.post<BaseResponseOfUserSignInSessionDto>(
+      `${this.usersEndpoint}/${userId}/sessions/${sessionId}/revoke`,
+      {},
+    );
   }
 
   createUser(command: CreateUserCommand): Observable<BaseResponseOfUserDto> {

@@ -26,6 +26,7 @@ import {
 } from 'cerxos-ui';
 import { CreateUserCommand, UpdateUserCommand, UserDto } from '../../../../shared/models/model';
 import { UsersService } from '../../services/users.service';
+import { UserActivityDialog } from './user-activity-dialog';
 import { UserGroupsDialog } from './user-groups-dialog';
 import { UserRolesDialog } from './user-roles-dialog';
 import { buildUsersFilter, UsersTableFilters } from './users-page.filters';
@@ -45,6 +46,7 @@ import { toUserTableRow, USER_COLUMNS } from './users-page.table';
     CxsToggleComponent,
     CxsToastComponent,
     CxsCardComponent,
+    UserActivityDialog,
     UserGroupsDialog,
     UserRolesDialog,
   ],
@@ -66,6 +68,7 @@ export class UsersPage implements OnInit {
   readonly editUserError = signal<string | null>(null);
   readonly editingUserId = signal<string | null>(null);
   readonly groupDialogUser = signal<UserDto | null>(null);
+  readonly activityUser = signal<UserDto | null>(null);
   readonly rolesDialogOpen = signal(false);
   readonly rolesDialogUser = signal<UserDto | null>(null);
   readonly toastOpen = signal(false);
@@ -138,13 +141,8 @@ export class UsersPage implements OnInit {
     this.editUserOpen.set(true);
   }
   onEditRoles(userId: string, row?: Partial<UserDto>): void {
-    const user = this.users().find((item) => item.id === userId) ?? row;
-    if (!user?.id) {
-      this.showToast('User not found', 'Refresh the users list and try again.', 'danger');
-      return;
-    }
-    this.rolesDialogUser.set(user as UserDto);
-    this.rolesDialogOpen.set(true);
+    this.rolesDialogUser.set(this.findUser(userId, row));
+    this.rolesDialogOpen.set(!!this.rolesDialogUser());
   }
   onAssignmentSaved(title: string, message: string): void {
     this.rolesDialogOpen.set(false);
@@ -154,12 +152,10 @@ export class UsersPage implements OnInit {
     this.loadUsers();
   }
   onEditGroups(userId: string, row?: Partial<UserDto>): void {
-    const user = this.users().find((item) => item.id === userId) ?? row;
-    if (!user?.id) {
-      this.showToast('User not found', 'Refresh the users list and try again.', 'danger');
-      return;
-    }
-    this.groupDialogUser.set(user as UserDto);
+    this.groupDialogUser.set(this.findUser(userId, row));
+  }
+  onOpenActivity(userId: string, row?: Partial<UserDto>): void {
+    this.activityUser.set(this.findUser(userId, row));
   }
   onDeleteUser(userId: string): void {
     void userId;
@@ -344,6 +340,15 @@ export class UsersPage implements OnInit {
 
   onToastOpenChange(open: boolean): void {
     this.toastOpen.set(open);
+  }
+
+  private findUser(userId: string, row?: Partial<UserDto>): UserDto | null {
+    const user = this.users().find((item) => item.id === userId) ?? row;
+    if (!user?.id) {
+      this.showToast('User not found', 'Refresh the users list and try again.', 'danger');
+      return null;
+    }
+    return user as UserDto;
   }
 
   private loadUsers(): void {

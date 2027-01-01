@@ -719,8 +719,6 @@ export interface SessionDto {
     id?: string;
     /** Gets the user identifier. */
     userId?: string;
-    /** Gets the refresh token for the session. */
-    refreshToken?: string | undefined;
     /** Gets the expiration date for the session in UTC. */
     expiresAt?: string | undefined;
     /** Gets the time the session was revoked in UTC. */
@@ -745,44 +743,6 @@ export interface BaseResponseOfSessionDto {
     data?: SessionDto | undefined;
     /** Validation or business errors grouped by field/property name. */
     errors?: { [key: string]: string[]; } | undefined;
-}
-
-/** Command to create a new session. */
-export interface CreateSessionCommand {
-    /** Gets or sets the user identifier. */
-    userId?: string;
-    /** Gets or sets the refresh token for the session. */
-    refreshToken?: string | undefined;
-    /** Gets or sets the expiration date for the session in UTC (yyyy-MM-ddTHH:mm:ssZ). */
-    expiresAt?: string | undefined;
-    /** Gets or sets the revocation time in UTC (yyyy-MM-ddTHH:mm:ssZ). */
-    revokedAt?: string | undefined;
-    /** Gets or sets the IP address associated with the session. */
-    ipAddress?: string | undefined;
-    /** Gets or sets the user agent associated with the session. */
-    userAgent?: string | undefined;
-    /** Gets or sets the device name associated with the session. */
-    deviceName?: string | undefined;
-}
-
-/** Command to update an existing session. */
-export interface UpdateSessionCommand {
-    /** Gets or sets the session identifier. */
-    id?: string;
-    /** Gets or sets the refresh token for the session. */
-    refreshToken?: string | undefined;
-    /** Gets or sets the expiration date for the session in UTC (yyyy-MM-ddTHH:mm:ssZ). */
-    expiresAt?: string | undefined;
-    /** Gets or sets the revocation time in UTC (yyyy-MM-ddTHH:mm:ssZ). */
-    revokedAt?: string | undefined;
-    /** Gets or sets the IP address associated with the session. */
-    ipAddress?: string | undefined;
-    /** Gets or sets the user agent associated with the session. */
-    userAgent?: string | undefined;
-    /** Gets or sets the device name associated with the session. */
-    deviceName?: string | undefined;
-    /** Gets or sets whether the session is revoked. */
-    isRevoked?: boolean | undefined;
 }
 
 /** Represents a standard response wrapper for service or API operations. Contains success status, message, data payload, and optional error details. */
@@ -1043,10 +1003,81 @@ export interface UserDto {
     accessFailedCount?: number;
     isLocked?: boolean;
     isDeleted?: boolean;
+    /** Gets when the user last signed in, in UTC. Missing if they never did. */
+    lastLoginAt?: string | undefined;
     roles?: string[];
     groups?: string[];
     permissions?: string[];
     groupRoles?: { [key: string]: string[]; };
+}
+
+/** Represents one of a user's sessions for an admin. Times are in UTC. */
+export interface UserSignInSessionDto {
+    id?: string;
+    /** desktop, mobile, tablet or unknown */
+    deviceType?: string;
+    deviceName?: string;
+    ipAddress?: string | undefined;
+    signedInAt?: string | undefined;
+    lastSeenAt?: string | undefined;
+    expiresAt?: string | undefined;
+    revokedAt?: string | undefined;
+    /** active, revoked or expired */
+    status?: string;
+}
+
+export interface PaginatedEnumerableOfUserSignInSessionDto {
+    items?: UserSignInSessionDto[] | undefined;
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+/** Represents a page of sessions. */
+export interface BaseResponseOfPaginatedEnumerableOfUserSignInSessionDto {
+    success?: boolean;
+    message?: string | undefined;
+    data?: PaginatedEnumerableOfUserSignInSessionDto | undefined;
+    errors?: { [key: string]: string[]; } | undefined;
+}
+
+/** Represents a session response. */
+export interface BaseResponseOfUserSignInSessionDto {
+    success?: boolean;
+    message?: string | undefined;
+    data?: UserSignInSessionDto | undefined;
+    errors?: { [key: string]: string[]; } | undefined;
+}
+
+/** Represents one of a user's login attempts for an admin. Times are in UTC. */
+export interface UserLoginAttemptDto {
+    id?: string;
+    attemptedAt?: string | undefined;
+    isSuccessful?: boolean;
+    failureReason?: string | undefined;
+    /** desktop, mobile, tablet or unknown */
+    deviceType?: string;
+    deviceName?: string;
+    ipAddress?: string | undefined;
+}
+
+export interface PaginatedEnumerableOfUserLoginAttemptDto {
+    items?: UserLoginAttemptDto[] | undefined;
+    pageNumber?: number;
+    totalPages?: number;
+    totalCount?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+}
+
+/** Represents a page of login attempts. */
+export interface BaseResponseOfPaginatedEnumerableOfUserLoginAttemptDto {
+    success?: boolean;
+    message?: string | undefined;
+    data?: PaginatedEnumerableOfUserLoginAttemptDto | undefined;
+    errors?: { [key: string]: string[]; } | undefined;
 }
 
 /** Represents a standard response wrapper for service or API operations. Contains success status, message, data payload, and optional error details. */

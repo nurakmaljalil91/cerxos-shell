@@ -1,0 +1,151 @@
+<cxs-dialog
+  class="max-h-[90vh] overflow-y-auto sm:max-w-4xl"
+  size="lg"
+  title="Sign-in activity"
+  [description]="
+    'Sessions and login history of ' +
+    (user()?.username ?? 'this user') +
+    '. Device details are reported by the device itself.'
+  "
+  [open]="!!user()"
+  (openChange)="closed.emit()"
+>
+  <div class="space-y-6">
+    <section [attr.aria-label]="'Sessions'">
+      <h3 class="mb-2 text-sm font-semibold">Sessions</h3>
+      @if (sessions().error) {
+        <div
+          class="flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          role="alert"
+        >
+          <span>{{ sessions().error }}</span>
+          <cxs-button size="sm" variant="secondary" (click)="loadSessions(sessions().page)"
+            >Try again</cxs-button
+          >
+        </div>
+      } @else {
+        <cxs-data-table
+          ariaLabel="Sessions"
+          emptyMessage="No sessions recorded."
+          [bordered]="true"
+          [columns]="sessionColumns"
+          [compact]="true"
+          [data]="sessionRows()"
+          [loading]="sessions().loading"
+          [manualPagination]="true"
+          [pageIndex]="sessions().page"
+          [pageSize]="pageSize"
+          [showFilters]="false"
+          [showPageSize]="false"
+          [showPagination]="sessions().total > pageSize"
+          [showToolbar]="false"
+          [total]="sessions().total"
+          (pageChange)="loadSessions($event)"
+        >
+          <ng-template cxsDataTableCell="status" let-row>
+            @switch ($any(row).status) {
+              @case ('active') {
+                <cxs-badge variant="primary">Active</cxs-badge>
+              }
+              @case ('revoked') {
+                <cxs-badge variant="neutral">Revoked</cxs-badge>
+              }
+              @default {
+                <cxs-badge variant="neutral">Expired</cxs-badge>
+              }
+            }
+          </ng-template>
+          <ng-template cxsDataTableCell="actions" let-row>
+            @if ($any(row).status === 'active') {
+              <cxs-button size="sm" variant="ghost" (click)="onAskRevoke($any(row).session)">
+                Revoke
+              </cxs-button>
+            }
+          </ng-template>
+        </cxs-data-table>
+      }
+    </section>
+
+    <section [attr.aria-label]="'Login history'">
+      <h3 class="mb-2 text-sm font-semibold">Login history</h3>
+      @if (attempts().error) {
+        <div
+          class="flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          role="alert"
+        >
+          <span>{{ attempts().error }}</span>
+          <cxs-button size="sm" variant="secondary" (click)="loadAttempts(attempts().page)"
+            >Try again</cxs-button
+          >
+        </div>
+      } @else {
+        <cxs-data-table
+          ariaLabel="Login history"
+          emptyMessage="No login attempts recorded."
+          [bordered]="true"
+          [columns]="attemptColumns"
+          [compact]="true"
+          [data]="attemptRows()"
+          [loading]="attempts().loading"
+          [manualPagination]="true"
+          [pageIndex]="attempts().page"
+          [pageSize]="pageSize"
+          [showFilters]="false"
+          [showPageSize]="false"
+          [showPagination]="attempts().total > pageSize"
+          [showToolbar]="false"
+          [total]="attempts().total"
+          (pageChange)="loadAttempts($event)"
+        >
+          <ng-template cxsDataTableCell="outcome" let-row>
+            @if ($any(row).attempt.isSuccessful) {
+              <cxs-badge variant="primary">Signed in</cxs-badge>
+            } @else {
+              <cxs-badge variant="danger">Failed</cxs-badge>
+              <span class="ml-2">{{ $any(row).attempt.failureReason }}</span>
+            }
+          </ng-template>
+        </cxs-data-table>
+      }
+    </section>
+  </div>
+
+  <div cxsDialogActions>
+    <cxs-button variant="secondary" (click)="closed.emit()">Close</cxs-button>
+  </div>
+</cxs-dialog>
+
+<cxs-dialog
+  size="sm"
+  title="Revoke session?"
+  [open]="!!revokeTarget()"
+  (openChange)="onCancelRevoke()"
+>
+  <p>
+    {{ revokeTarget()?.deviceName }} will have to sign in again. It may keep access for a short
+    time, until its current access token expires.
+  </p>
+
+  @if (revokeError()) {
+    <div
+      class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+      role="alert"
+    >
+      {{ revokeError() }}
+    </div>
+  }
+
+  <div cxsDialogActions>
+    <cxs-button variant="secondary" [disabled]="revoking()" (click)="onCancelRevoke()">
+      Cancel
+    </cxs-button>
+    <cxs-button
+      variant="danger"
+      [disabled]="revoking()"
+      [loading]="revoking()"
+      (click)="onConfirmRevoke()"
+    >
+      Revoke session
+    </cxs-button>
+  </div>
+</cxs-dialog>

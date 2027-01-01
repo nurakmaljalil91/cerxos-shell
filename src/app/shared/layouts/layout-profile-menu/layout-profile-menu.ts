@@ -51,7 +51,7 @@ export class LayoutProfileMenu {
 
   signOut(): void {
     void this.router.navigate(['/login']).then(() => {
-      this.authenticationService.logout();
+      this.authenticationService.signOut();
       this.closeMenus();
     });
   }

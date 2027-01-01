@@ -1,15 +1,19 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { delay, Observable, of } from 'rxjs';
 import {
   AssignRoleToUserCommand,
   BaseResponseOfPaginatedEnumerableOfUserDto,
+  BaseResponseOfPaginatedEnumerableOfUserLoginAttemptDto,
+  BaseResponseOfPaginatedEnumerableOfUserSignInSessionDto,
   BaseResponseOfUserDto,
+  BaseResponseOfUserSignInSessionDto,
   CreateUserCommand,
   PaginatedEnumerableOfUserDto,
   UpdateUserCommand,
   UserDto,
 } from '../../../shared/models/model';
 import { QueryRequest } from '../../../shared/models/query-request';
+import { MOCK_LOGIN_ATTEMPTS, MOCK_SESSIONS } from './sign-in-activity.mock';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +31,7 @@ export class UsersMock {
       username: 'admin',
       email: 'admin@cerxos.dev',
       phoneNumber: '+1 555 0100',
+      lastLoginAt: MOCK_LOGIN_ATTEMPTS['1'][0].attemptedAt,
       roles: ['Admin'],
       isLocked: false,
     },
@@ -120,6 +125,50 @@ export class UsersMock {
       message: 'Mock current user loaded.',
       data: this.users[0],
     });
+  }
+
+  getUserSessions(
+    userId: string,
+    page: number,
+    total: number,
+  ): Observable<BaseResponseOfPaginatedEnumerableOfUserSignInSessionDto> {
+    const data = this.pageOf(MOCK_SESSIONS[userId] ?? [], page, total);
+    return of({ success: true, data }).pipe(delay(300));
+  }
+
+  getUserLoginAttempts(
+    userId: string,
+    page: number,
+    total: number,
+  ): Observable<BaseResponseOfPaginatedEnumerableOfUserLoginAttemptDto> {
+    const data = this.pageOf(MOCK_LOGIN_ATTEMPTS[userId] ?? [], page, total);
+    return of({ success: true, data }).pipe(delay(300));
+  }
+
+  revokeUserSession(
+    userId: string,
+    sessionId: string,
+  ): Observable<BaseResponseOfUserSignInSessionDto> {
+    const session = MOCK_SESSIONS[userId]?.find((item) => item.id === sessionId);
+    if (session?.status === 'active') {
+      session.status = 'revoked';
+      session.revokedAt = new Date().toISOString();
+    }
+
+    return of({ success: !!session, data: session && { ...session } }).pipe(delay(300));
+  }
+
+  private pageOf<T>(
+    items: T[],
+    page: number,
+    total: number,
+  ): { items: T[]; pageNumber: number; totalPages: number; totalCount: number } {
+    return {
+      items: items.slice((page - 1) * total, page * total),
+      pageNumber: page,
+      totalPages: Math.ceil(items.length / total),
+      totalCount: items.length,
+    };
   }
 
   createUser(command: CreateUserCommand): Observable<BaseResponseOfUserDto> {

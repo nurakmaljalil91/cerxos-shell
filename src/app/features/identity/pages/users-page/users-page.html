@@ -82,6 +82,13 @@
                 Edit groups
               </button>
               <button
+                class="flex w-full items-center px-3 py-2 text-left text-gray-700 hover:bg-gray-50"
+                type="button"
+                (click)="onOpenActivity($any(row).id, $any(row)); onCloseActionMenu()"
+              >
+                Sign-in activity
+              </button>
+              <button
                 class="flex w-full items-center px-3 py-2 text-left text-red-600 hover:bg-red-50"
                 type="button"
                 (click)="onDeleteUser($any(row).id); onCloseActionMenu()"
@@ -213,6 +220,8 @@
     (groupAssigned)="onAssignmentSaved('Group assigned', $event)"
     (groupUnassigned)="onAssignmentSaved('Group removed', $event)"
   />
+
+  <app-user-activity-dialog [user]="activityUser()" (closed)="activityUser.set(null)" />
 
   <cxs-toast
     [duration]="3500"
